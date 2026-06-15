@@ -23,6 +23,15 @@ import com.redballoons.plugin.ui.SearchResultsPanel
  */
 class VibeModeAction : AnAction() {
 
+    init {
+        try {
+            val settings = com.redballoons.plugin.settings.RedBalloonsSettings.getInstance()
+            shortcutSet = com.redballoons.plugin.settings.RedBalloonsSettings.getShortcutSet(settings.vibeModeShortcut)
+        } catch (e: Exception) {
+            // Ignore during early initialization
+        }
+    }
+
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
         val editor = e.getData(CommonDataKeys.EDITOR)

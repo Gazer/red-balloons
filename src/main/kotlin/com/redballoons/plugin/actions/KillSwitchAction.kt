@@ -11,6 +11,15 @@ import com.redballoons.plugin.services.OpencodeService
  */
 class KillSwitchAction : AnAction() {
 
+    init {
+        try {
+            val settings = com.redballoons.plugin.settings.RedBalloonsSettings.getInstance()
+            shortcutSet = com.redballoons.plugin.settings.RedBalloonsSettings.getShortcutSet(settings.killSwitchShortcut)
+        } catch (e: Exception) {
+            // Ignore during early initialization
+        }
+    }
+
     override fun actionPerformed(e: AnActionEvent) {
         val service = OpencodeService.getInstance()
 

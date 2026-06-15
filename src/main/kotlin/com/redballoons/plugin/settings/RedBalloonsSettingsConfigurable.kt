@@ -64,6 +64,12 @@ class RedBalloonsSettingsConfigurable : Configurable {
             minimumSize = Dimension(200, 100)
         }
 
+    // Keyboard Shortcuts fields
+    private val selectionShortcutField = JBTextField()
+    private val vibeShortcutField = JBTextField()
+    private val searchShortcutField = JBTextField()
+    private val killSwitchShortcutField = JBTextField()
+
     override fun getDisplayName(): String = "Red Balloons"
 
     override fun createComponent(): JComponent {
@@ -101,15 +107,25 @@ class RedBalloonsSettingsConfigurable : Configurable {
                 }.resizableRow()
             }
             group("Keyboard Shortcuts") {
-                row {
-                    comment(
-                        """
-                        <b>Selection Mode:</b> Command+Shift+; (modify selected code)<br>
-                        <b>Vibe Mode:</b> Command+Shift+' (AI modifies project freely)<br>
-                        <b>Search Mode:</b> Command+Shift+/ (AI-powered search)<br>
-                        <b>Kill Switch:</b> Command+Shift+Escape (stop current process)
-                    """.trimIndent()
-                    )
+                row("Selection Mode:") {
+                    cell(selectionShortcutField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("e.g. ctrl shift SEMICOLON, meta shift SEMICOLON (mac)")
+                }
+                row("Vibe Mode:") {
+                    cell(vibeShortcutField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("e.g. ctrl shift QUOTE, meta shift QUOTE (mac)")
+                }
+                row("Search Mode:") {
+                    cell(searchShortcutField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("e.g. ctrl shift S, meta shift S (mac)")
+                }
+                row("Kill Switch:") {
+                    cell(killSwitchShortcutField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("e.g. ctrl shift ESCAPE, meta shift ESCAPE (mac)")
                 }
             }
         }
@@ -124,7 +140,11 @@ class RedBalloonsSettingsConfigurable : Configurable {
                 debugCheckbox.isSelected != settings.isDebugEnabled ||
                 extensionFilesProviderEnabledCheckbox.isSelected != settings.extensionFilesProviderEnabled ||
                 (extensionFilesProviderMaxFilesSpinner.value as Int) != settings.extensionFilesProviderMaxFiles ||
-                currentExcludePatterns != settings.extensionFilesProviderExcludePatterns
+                currentExcludePatterns != settings.extensionFilesProviderExcludePatterns ||
+                selectionShortcutField.text != settings.selectionModeShortcut ||
+                vibeShortcutField.text != settings.vibeModeShortcut ||
+                searchShortcutField.text != settings.searchModeShortcut ||
+                killSwitchShortcutField.text != settings.killSwitchShortcut
     }
 
     override fun apply() {
@@ -134,6 +154,11 @@ class RedBalloonsSettingsConfigurable : Configurable {
         settings.extensionFilesProviderEnabled = extensionFilesProviderEnabledCheckbox.isSelected
         settings.extensionFilesProviderMaxFiles = extensionFilesProviderMaxFilesSpinner.value as Int
         settings.extensionFilesProviderExcludePatterns = getExcludePatternsFromTable().toMutableList()
+        settings.selectionModeShortcut = selectionShortcutField.text
+        settings.vibeModeShortcut = vibeShortcutField.text
+        settings.searchModeShortcut = searchShortcutField.text
+        settings.killSwitchShortcut = killSwitchShortcutField.text
+        settings.applyShortcuts()
     }
 
     override fun reset() {
@@ -146,6 +171,10 @@ class RedBalloonsSettingsConfigurable : Configurable {
         settings.extensionFilesProviderExcludePatterns.forEach { pattern ->
             excludePatternsTableModel.addRow(arrayOf(pattern))
         }
+        selectionShortcutField.text = settings.selectionModeShortcut
+        vibeShortcutField.text = settings.vibeModeShortcut
+        searchShortcutField.text = settings.searchModeShortcut
+        killSwitchShortcutField.text = settings.killSwitchShortcut
         loadModels(false)
     }
 

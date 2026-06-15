@@ -36,6 +36,15 @@ import java.awt.Font
  */
 class SelectionModeAction : AnAction() {
 
+    init {
+        try {
+            val settings = com.redballoons.plugin.settings.RedBalloonsSettings.getInstance()
+            shortcutSet = com.redballoons.plugin.settings.RedBalloonsSettings.getShortcutSet(settings.selectionModeShortcut)
+        } catch (e: Exception) {
+            // Ignore during early initialization
+        }
+    }
+
     /**
      * Holds visual indicators while AI is processing.
      * Includes a RangeMarker that automatically tracks document changes.
