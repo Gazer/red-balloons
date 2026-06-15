@@ -11,6 +11,11 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.9.2")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.9.2")
+}
+
 intellij {
     version.set("2023.3")
     type.set("IC") // IntelliJ IDEA Community Edition (works with Android Studio too)
@@ -40,5 +45,13 @@ tasks {
 
     publishPlugin {
         token.set(System.getenv("PUBLISH_TOKEN"))
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+
+    register("lint") {
+        dependsOn("compileKotlin")
     }
 }

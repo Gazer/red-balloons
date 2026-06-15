@@ -31,6 +31,9 @@
         <!-- Search Results Tool Window -->
         <toolWindow anchor="bottom" factoryClass="com.redballoons.plugin.ui.SearchResultsToolWindowFactory"
             icon="AllIcons.Actions.Find" id="Red Balloons Results" secondary="true" />
+
+        <!-- Startup activities -->
+        <postStartupActivity implementation="com.redballoons.plugin.startup.KeymapSetupActivity" />
     </extensions>
 
     <actions>

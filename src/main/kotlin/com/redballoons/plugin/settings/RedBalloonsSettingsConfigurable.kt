@@ -38,6 +38,12 @@ class RedBalloonsSettingsConfigurable : Configurable {
         }
     }
 
+    // Keyboard Shortcuts fields
+    private val keybindingSelectionModeField = JBTextField()
+    private val keybindingVibeModeField = JBTextField()
+    private val keybindingSearchModeField = JBTextField()
+    private val keybindingKillSwitchField = JBTextField()
+
     // Extension Files Provider fields
     private val extensionFilesProviderEnabledCheckbox = JBCheckBox("Enable Extension Files Provider")
     private val extensionFilesProviderMaxFilesSpinner = JSpinner(SpinnerNumberModel(5000, 100, 100000, 100))
@@ -101,15 +107,25 @@ class RedBalloonsSettingsConfigurable : Configurable {
                 }.resizableRow()
             }
             group("Keyboard Shortcuts") {
-                row {
-                    comment(
-                        """
-                        <b>Selection Mode:</b> Command+Shift+; (modify selected code)<br>
-                        <b>Vibe Mode:</b> Command+Shift+' (AI modifies project freely)<br>
-                        <b>Search Mode:</b> Command+Shift+/ (AI-powered search)<br>
-                        <b>Kill Switch:</b> Command+Shift+Escape (stop current process)
-                    """.trimIndent()
-                    )
+                row("Selection Mode:") {
+                    cell(keybindingSelectionModeField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("E.g., ctrl shift SEMICOLON")
+                }
+                row("Vibe Mode:") {
+                    cell(keybindingVibeModeField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("E.g., ctrl shift QUOTE")
+                }
+                row("Search Mode:") {
+                    cell(keybindingSearchModeField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("E.g., ctrl shift S")
+                }
+                row("Kill Switch:") {
+                    cell(keybindingKillSwitchField)
+                        .columns(COLUMNS_MEDIUM)
+                        .comment("E.g., ctrl shift ESCAPE")
                 }
             }
         }
@@ -124,7 +140,11 @@ class RedBalloonsSettingsConfigurable : Configurable {
                 debugCheckbox.isSelected != settings.isDebugEnabled ||
                 extensionFilesProviderEnabledCheckbox.isSelected != settings.extensionFilesProviderEnabled ||
                 (extensionFilesProviderMaxFilesSpinner.value as Int) != settings.extensionFilesProviderMaxFiles ||
-                currentExcludePatterns != settings.extensionFilesProviderExcludePatterns
+                currentExcludePatterns != settings.extensionFilesProviderExcludePatterns ||
+                keybindingSelectionModeField.text != settings.keybindingSelectionMode ||
+                keybindingVibeModeField.text != settings.keybindingVibeMode ||
+                keybindingSearchModeField.text != settings.keybindingSearchMode ||
+                keybindingKillSwitchField.text != settings.keybindingKillSwitch
     }
 
     override fun apply() {
@@ -134,6 +154,11 @@ class RedBalloonsSettingsConfigurable : Configurable {
         settings.extensionFilesProviderEnabled = extensionFilesProviderEnabledCheckbox.isSelected
         settings.extensionFilesProviderMaxFiles = extensionFilesProviderMaxFilesSpinner.value as Int
         settings.extensionFilesProviderExcludePatterns = getExcludePatternsFromTable().toMutableList()
+        settings.keybindingSelectionMode = keybindingSelectionModeField.text
+        settings.keybindingVibeMode = keybindingVibeModeField.text
+        settings.keybindingSearchMode = keybindingSearchModeField.text
+        settings.keybindingKillSwitch = keybindingKillSwitchField.text
+        settings.applyKeybindings()
     }
 
     override fun reset() {
@@ -146,6 +171,10 @@ class RedBalloonsSettingsConfigurable : Configurable {
         settings.extensionFilesProviderExcludePatterns.forEach { pattern ->
             excludePatternsTableModel.addRow(arrayOf(pattern))
         }
+        keybindingSelectionModeField.text = settings.keybindingSelectionMode
+        keybindingVibeModeField.text = settings.keybindingVibeMode
+        keybindingSearchModeField.text = settings.keybindingSearchMode
+        keybindingKillSwitchField.text = settings.keybindingKillSwitch
         loadModels(false)
     }
 
